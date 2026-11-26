@@ -17,9 +17,51 @@
    download window instead (brand colours only). */
 html[data-shell="web"] #icons-color-bar { display: none; }
 
-html[data-shell="web"] body {
+/* ── Page: header, the tool, footer ─────────────
+   Opened directly: the App Kit header on top, the tool (#web-app) filling
+   the rest of the screen exactly as before, and the OCHA footer below it
+   (scroll to reach it). In embed mode (an iframe, or ?embed=1: the class is
+   set in <head>, see build.js) there is no header or footer and the tool
+   fills the frame, as it always has. */
+html[data-shell="web"] body { display: block; }
+#web-screen {
+  height: 100%;                 /* embed: the frame, as before */
+  display: flex;
+  flex-direction: column;
+}
+html[data-shell="web"]:not(.is-embed),
+html[data-shell="web"]:not(.is-embed) body {
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;             /* the page scrolls down to the footer */
+}
+html[data-shell="web"]:not(.is-embed) #web-screen {
+  height: 100vh;
+  height: 100dvh;               /* header + tool = one screen */
+}
+#web-app {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
   flex-direction: row;          /* panel | preview, instead of one column */
 }
+html.is-embed #web-page-header,
+html.is-embed #web-page-footer { display: none; }
+
+/* The header follows the tool's light / dark mode: the kit's header tokens
+   are pointed at the tool's own (the component itself is unchanged), and
+   the white OCHA logo replaces the blue one in dark mode. */
+#web-page-header {
+  flex: none;
+  border-top: 8px solid var(--ocha-cyan);   /* the OCHA signature bar (kit base) */
+  --card: var(--bg-header);
+  --line: var(--border-default);
+  --ink: var(--text-primary);
+  --muted: var(--text-secondary);
+}
+#web-page-header .web-logo--white { display: none; }
+html[data-theme="dark"] #web-page-header .web-logo--blue { display: none; }
+html[data-theme="dark"] #web-page-header .web-logo--white { display: block; }
 
 html[data-shell="web"] #main-content {
   flex: 0 0 var(--web-panel-w, 440px);   /* set by the resize handle */

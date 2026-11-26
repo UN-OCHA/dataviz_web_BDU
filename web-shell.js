@@ -100,7 +100,8 @@
     "</div>" +
     '<div id="web-privacy">' + icon("lock") +
       "<span>Your data stays in this browser. Nothing you paste or upload is sent anywhere.</span></div>";
-  document.body.appendChild(aside);
+  // Inside #web-app (the tool's area under the page header, see build.js).
+  (document.getElementById("web-app") || document.body).appendChild(aside);
 
   var artboard = document.getElementById("web-artboard");
   var output = document.getElementById("web-output");
@@ -182,9 +183,8 @@
 
   // ── Inside an embed (e.g. the brand portal page) ────────────
   // Offer the tool in its own tab: more room, and its own browser storage.
-  var inFrame = false;
-  try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
-  if (inFrame) {
+  // "is-framed" is set in the page's <head> (build.js) before anything runs.
+  if (document.documentElement.classList.contains("is-framed")) {
     var nt = document.getElementById("web-newtab");
     nt.href = location.href.split("#")[0];
     nt.hidden = false;
@@ -752,7 +752,7 @@
   resizer.setAttribute("aria-label", "Resize the panel");
   resizer.tabIndex = 0;
   resizer.title = "Drag to resize · double-click to reset";
-  document.body.insertBefore(resizer, aside);
+  aside.parentNode.insertBefore(resizer, aside);
 
   function maxPanel() { return Math.max(PANEL_MIN, Math.min(760, window.innerWidth - PREVIEW_MIN)); }
   function defaultPanel() { return Math.min(PANEL_DEFAULT, maxPanel()); }

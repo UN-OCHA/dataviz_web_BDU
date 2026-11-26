@@ -158,7 +158,7 @@ var WebGate = (function () {
 
   var el;
   function setInert(on) {
-    ["main-content", "web-resizer", "web-preview"].forEach(function (id) {
+    ["main-content", "web-resizer", "web-preview", "web-page-header", "web-page-footer"].forEach(function (id) {
       var n = document.getElementById(id);
       if (!n) return;
       if (on) n.setAttribute("inert", ""); else n.removeAttribute("inert");

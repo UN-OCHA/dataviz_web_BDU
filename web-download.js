@@ -45,8 +45,8 @@ var WebDownload = (function () {
   var MESSAGES = { ready: "ocha-dataviz-download:ready", file: "ocha-dataviz-download:file" };
   var PAGE = "download.html";
 
-  var framed = false;
-  try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  // Set in the page's <head> (build.js), before anything runs.
+  var framed = document.documentElement.classList.contains("is-framed");
 
   var api = { framed: framed, waitMs: 60000, onBlocked: null, run: run };
 

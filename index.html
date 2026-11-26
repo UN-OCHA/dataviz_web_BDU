@@ -1,10 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" data-shell="web">
 <head>
+  <script>
+    (function () {
+      var framed = false;
+      try { framed = window.self !== window.top; } catch (e) { framed = true; }
+      var forced = /[?&]embed=1(&|$)/.test(window.location.search);
+      if (framed || forced) document.documentElement.classList.add("is-embed");
+      if (framed) document.documentElement.classList.add("is-framed");
+    })();
+  </script>
   <meta charset="utf-8">
   <title>Humanitarian DataViz Tool — web</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Make OCHA-branded charts in your web browser and download them as SVG or PNG.">
+  <meta name="description" content="Make charts in your web browser and download them as SVG or PNG.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,19 +21,29 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OCHA">
   <meta property="og:title" content="Humanitarian DataViz Tool">
-  <meta property="og:description" content="Make OCHA-branded charts in your web browser and download them as SVG or PNG.">
+  <meta property="og:description" content="Make charts in your web browser and download them as SVG or PNG.">
   <meta property="og:url" content="https://un-ocha.github.io/dataviz_web_BDU/">
   <meta property="og:image" content="https://un-ocha.github.io/dataviz_web_BDU/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Humanitarian DataViz Tool, in your web browser. OCHA Brand and Design Unit.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="vendor/ocha-app-kit.css?v=2026.1.18-dc7444d">
-  <link rel="stylesheet" href="fonts/fonts.css?v=2026.1.18-dc7444d">
-  <link rel="stylesheet" href="styles.css?v=2026.1.18-dc7444d">
-  <link rel="stylesheet" href="web-shell.css?v=2026.1.18-dc7444d">
+  <link rel="stylesheet" href="vendor/ocha-app-kit.css?v=2026.1.18-80aaaa7">
+  <link rel="stylesheet" href="fonts/fonts.css?v=2026.1.18-80aaaa7">
+  <link rel="stylesheet" href="styles.css?v=2026.1.18-80aaaa7">
+  <link rel="stylesheet" href="web-shell.css?v=2026.1.18-80aaaa7">
 </head>
 <body>
+<div id="web-screen">
+  <header class="app-header" id="web-page-header">
+    <img class="app-header__logo web-logo--blue" src="ocha-logo-horizontal-blue.svg" alt="OCHA">
+    <img class="app-header__logo web-logo--white" src="ocha-logo-horizontal-white.svg" alt="OCHA">
+    <div class="app-header__titles">
+      <h1 class="app-header__title">Humanitarian DataViz Tool</h1>
+      <p class="app-header__subtitle">Make charts in your web browser and download them as SVG or PNG.</p>
+    </div>
+  </header>
+<div id="web-app">
 
   <!-- ═══ Main Content ═══ -->
   <div id="main-content">
@@ -2117,79 +2136,79 @@
        (tests/shell/check-shared.js enforces this). Page elements marked
        data-shell="illustrator" (Guides, Map Maker, updater, placing) are
        hidden by the web version's stylesheet. -->
-  <script src="lib/papaparse.min.js?v=2026.1.18-dc7444d"></script>
-  <script src="panel-utils.js?v=2026.1.18-dc7444d"></script>
-  <script src="browser-files.js?v=2026.1.18-dc7444d"></script>
-  <script src="web-download.js?v=2026.1.18-dc7444d"></script>
-  <script src="connector-web.js?v=2026.1.18-dc7444d"></script>
-  <script src="data-store.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-registry.js?v=2026.1.18-dc7444d"></script>
-  <script src="themes-store.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-hbar.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-vbar.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-line.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-cluster-line.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-pie.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-donut.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-cluster-donut.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-stacked-bar.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-stacked-col.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-cluster.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-bubble.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-table.js?v=2026.1.18-dc7444d"></script>
-  <script src="icon-library.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-icon.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-sankey.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-keyfigures.js?v=2026.1.18-dc7444d"></script>
-  <script src="keyfigures-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-timeline.js?v=2026.1.18-dc7444d"></script>
-  <script src="timeline-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="table-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-calendar.js?v=2026.1.18-dc7444d"></script>
-  <script src="calendar-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="data-grid.js?v=2026.1.18-dc7444d"></script>
-  <script src="data-input.js?v=2026.1.18-dc7444d"></script>
-  <script src="http-utils.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-link.js?v=2026.1.18-dc7444d"></script>
-  <script src="maps-panel.js?v=2026.1.18-dc7444d"></script>
-  <script src="icons-panel.js?v=2026.1.18-dc7444d"></script>
-  <script src="flags-data.js?v=2026.1.18-dc7444d"></script>
-  <script src="flags-panel.js?v=2026.1.18-dc7444d"></script>
-  <script src="icon-ink.js?v=2026.1.18-dc7444d"></script>
-  <script src="svg-inline-utils.js?v=2026.1.18-dc7444d"></script>
-  <script src="geo-projection.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-map.js?v=2026.1.18-dc7444d"></script>
-  <script src="status-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="theme-manager.js?v=2026.1.18-dc7444d"></script>
-  <script src="analytics.js?v=2026.1.18-dc7444d"></script>
-  <script src="color-pickers-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="icon-flag-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="series-legend-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="design-controls-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-builder.js?v=2026.1.18-dc7444d"></script>
-  <script src="panel-coordinator.js?v=2026.1.18-dc7444d"></script>
-  <script src="chart-picker-filter.js?v=2026.1.18-dc7444d"></script>
-  <script src="ai-prompt-template.js?v=2026.1.18-dc7444d"></script>
-  <script src="ai-import.js?v=2026.1.18-dc7444d"></script>
-  <script src="themes-ui.js?v=2026.1.18-dc7444d"></script>
+  <script src="lib/papaparse.min.js?v=2026.1.18-80aaaa7"></script>
+  <script src="panel-utils.js?v=2026.1.18-80aaaa7"></script>
+  <script src="browser-files.js?v=2026.1.18-80aaaa7"></script>
+  <script src="web-download.js?v=2026.1.18-80aaaa7"></script>
+  <script src="connector-web.js?v=2026.1.18-80aaaa7"></script>
+  <script src="data-store.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-registry.js?v=2026.1.18-80aaaa7"></script>
+  <script src="themes-store.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-hbar.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-vbar.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-line.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-cluster-line.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-pie.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-donut.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-cluster-donut.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-stacked-bar.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-stacked-col.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-cluster.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-bubble.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-table.js?v=2026.1.18-80aaaa7"></script>
+  <script src="icon-library.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-icon.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-sankey.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-keyfigures.js?v=2026.1.18-80aaaa7"></script>
+  <script src="keyfigures-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-timeline.js?v=2026.1.18-80aaaa7"></script>
+  <script src="timeline-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="table-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-calendar.js?v=2026.1.18-80aaaa7"></script>
+  <script src="calendar-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="data-grid.js?v=2026.1.18-80aaaa7"></script>
+  <script src="data-input.js?v=2026.1.18-80aaaa7"></script>
+  <script src="http-utils.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-link.js?v=2026.1.18-80aaaa7"></script>
+  <script src="maps-panel.js?v=2026.1.18-80aaaa7"></script>
+  <script src="icons-panel.js?v=2026.1.18-80aaaa7"></script>
+  <script src="flags-data.js?v=2026.1.18-80aaaa7"></script>
+  <script src="flags-panel.js?v=2026.1.18-80aaaa7"></script>
+  <script src="icon-ink.js?v=2026.1.18-80aaaa7"></script>
+  <script src="svg-inline-utils.js?v=2026.1.18-80aaaa7"></script>
+  <script src="geo-projection.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-map.js?v=2026.1.18-80aaaa7"></script>
+  <script src="status-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="theme-manager.js?v=2026.1.18-80aaaa7"></script>
+  <script src="analytics.js?v=2026.1.18-80aaaa7"></script>
+  <script src="color-pickers-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="icon-flag-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="series-legend-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="design-controls-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-builder.js?v=2026.1.18-80aaaa7"></script>
+  <script src="panel-coordinator.js?v=2026.1.18-80aaaa7"></script>
+  <script src="chart-picker-filter.js?v=2026.1.18-80aaaa7"></script>
+  <script src="ai-prompt-template.js?v=2026.1.18-80aaaa7"></script>
+  <script src="ai-import.js?v=2026.1.18-80aaaa7"></script>
+  <script src="themes-ui.js?v=2026.1.18-80aaaa7"></script>
 
-  <script src="zip-store.js?v=2026.1.18-dc7444d"></script>
-  <script src="web-icons.js?v=2026.1.18-dc7444d"></script>
-  <script src="signup-lists.js?v=2026.1.18-dc7444d"></script>
-  <script src="web-shell.js?v=2026.1.18-dc7444d"></script>
-  <script src="web-gate.js?v=2026.1.18-dc7444d"></script>
-  <script src="vendor/cd-coachmark.js?v=2026.1.18-dc7444d"></script>
-  <script src="web-guides.js?v=2026.1.18-dc7444d"></script>
+  <script src="zip-store.js?v=2026.1.18-80aaaa7"></script>
+  <script src="web-icons.js?v=2026.1.18-80aaaa7"></script>
+  <script src="signup-lists.js?v=2026.1.18-80aaaa7"></script>
+  <script src="web-shell.js?v=2026.1.18-80aaaa7"></script>
+  <script src="web-gate.js?v=2026.1.18-80aaaa7"></script>
+  <script src="vendor/cd-coachmark.js?v=2026.1.18-80aaaa7"></script>
+  <script src="web-guides.js?v=2026.1.18-80aaaa7"></script>
 
-  <script src="panel.js?v=2026.1.18-dc7444d"></script>
-  <script src="design-groups.js?v=2026.1.18-dc7444d"></script>
-  <script src="data-groups.js?v=2026.1.18-dc7444d"></script>
-  <script src="save-share-help.js?v=2026.1.18-dc7444d"></script>
-  <script src="text-tab-ui.js?v=2026.1.18-dc7444d"></script>
-  <script src="auto-pill.js?v=2026.1.18-dc7444d"></script>
-  <script src="auto-resolved.js?v=2026.1.18-dc7444d"></script>
-  <script src="text-format.js?v=2026.1.18-dc7444d"></script>
-  <script src="compact-layout.js?v=2026.1.18-dc7444d"></script>
+  <script src="panel.js?v=2026.1.18-80aaaa7"></script>
+  <script src="design-groups.js?v=2026.1.18-80aaaa7"></script>
+  <script src="data-groups.js?v=2026.1.18-80aaaa7"></script>
+  <script src="save-share-help.js?v=2026.1.18-80aaaa7"></script>
+  <script src="text-tab-ui.js?v=2026.1.18-80aaaa7"></script>
+  <script src="auto-pill.js?v=2026.1.18-80aaaa7"></script>
+  <script src="auto-resolved.js?v=2026.1.18-80aaaa7"></script>
+  <script src="text-format.js?v=2026.1.18-80aaaa7"></script>
+  <script src="compact-layout.js?v=2026.1.18-80aaaa7"></script>
 
   <!-- Placement overlay — blocks UI during chart/map placement -->
   <div id="placing-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:9999;align-items:center;justify-content:center;">
@@ -2201,5 +2220,22 @@
     </div>
   </div>
   <style>@keyframes placeProgress{0%{transform:translateX(-100%)}50%{transform:translateX(150%)}100%{transform:translateX(-100%)}}</style>
+</div>
+</div>
+<footer class="cd-footer" id="web-page-footer">
+  <div class="cd-footer__inner">
+    <div class="cd-footer__col--ocha">
+      <span class="cd-footer__mandate-heading">Service provided by</span>
+      <img class="cd-footer__logo" src="ocha-logo-horizontal-white.svg" alt="OCHA">
+    </div>
+    <div class="cd-footer__col--tagline">
+      <p>OCHA coordinates the global emergency response to save lives and protect people in humanitarian crises. We advocate for effective and principled humanitarian action by all, for all.</p>
+    </div>
+    <div class="cd-footer__col--cc">
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" class="cd-footer__cc-link" aria-label="Creative Commons BY 4.0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512" aria-hidden="true"><path d="M245.8 214.9l-33.2 17.3c-9.4-19.6-25.7-20-27.4-20-36.5 0-40.6 33-40.6 47.4 0 33.9 18.4 49 42.5 49 18.9 0 33-11.5 37.6-22.4l30.8 15.8c-6.6 11.7-25.5 36.3-71.2 36.3-42.1 0-80-25.8-80-79.3 0-44.5 30.3-81.4 80.5-81.4 30.2 0 55.6 12.8 61 37.3zM371 214.9l-33.2 17.3c-9.4-19.6-25.7-20-27.4-20-36.5 0-40.6 33-40.6 47.4 0 33.9 18.4 49 42.5 49 18.9 0 33-11.5 37.6-22.4l30.8 15.8c-6.6 11.7-25.5 36.3-71.2 36.3-42.1 0-80-25.8-80-79.3 0-44.5 30.3-81.4 80.5-81.4 30.2 0 55.6 12.8 61 37.3zM248 8C111 8 0 119 0 256s111 248 248 248 248-111 248-248S385 8 248 8zm0 449.3C137.4 457.3 46.7 366.6 46.7 256S137.4 54.7 248 54.7 449.3 145.4 449.3 256 358.6 457.3 248 457.3z"/></svg></a>
+      <span>Except where otherwise noted, content on this site is licensed under a <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons BY 4.0 International license</a>.</span>
+    </div>
+  </div>
+</footer>
 </body>
 </html>
