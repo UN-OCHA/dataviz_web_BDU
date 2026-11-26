@@ -185,6 +185,7 @@ html.web-resizing, html.web-resizing * { cursor: col-resize !important; user-sel
 #web-message:empty { display: none; }
 #web-message.is-error { color: #E5484D; }
 #web-message.is-success { color: var(--text-primary); }
+#web-message a { color: var(--accent); font-weight: var(--font-weight-medium); }
 #web-toolbar { position: relative; }
 
 /* The "artboard": the chart on white, at its real size, centred. */
@@ -274,6 +275,52 @@ html.web-resizing, html.web-resizing * { cursor: col-resize !important; user-sel
   #web-toolbar { padding: var(--space-200); }
   #web-stage { padding: var(--space-300); }
 }
+
+/* ── Download tab for embeds (download.html) ──── */
+/* A page of its own: one message in the middle, in the look of the
+   sign-up screen. Its states switch with the hidden attribute. */
+#web-download {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-400) var(--space-300);
+  background: var(--bg-page);
+  overflow-y: auto;
+}
+#web-download [hidden] { display: none !important; }
+#web-download .dl-card {
+  width: 100%;
+  max-width: 460px;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-300);
+  background: var(--bg-layer-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--md-elevation-2);
+  padding: var(--space-500) var(--space-400);
+}
+#web-download .dl-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+#web-download .dl-brand svg { display: block; width: 20px; height: 20px; color: var(--accent); }
+#web-download .dl-brand em { font-style: normal; font-weight: normal; color: var(--text-secondary); }
+#web-download [role="status"] > div { display: grid; gap: var(--space-150); }
+#web-download h1 { font-size: 20px; font-weight: var(--font-weight-semibold); color: var(--text-primary); }
+#web-download p { font-size: var(--font-size-md); line-height: 1.5; color: var(--text-secondary); }
+#web-download p strong { color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+#web-download a { color: var(--accent); font-weight: var(--font-weight-medium); }
+#web-download .dl-file { color: var(--text-primary); overflow-wrap: anywhere; }
+#web-download .dl-file:empty { display: none; }
+#web-download .btn { padding: var(--space-150) var(--space-400); font-size: var(--font-size-md); }
+#web-download .btn svg { display: block; width: 16px; height: 16px; }
+#web-download .dl-note { font-size: var(--font-size-sm); }
 
 /* ── Sign-up (web-gate.js) ────────────────────── */
 #web-gate {

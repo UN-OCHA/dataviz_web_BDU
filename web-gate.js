@@ -28,8 +28,13 @@
  *                                can be counted. Not derived from anything
  *                                personal.
  *
- * API: WebGate.requireSignIn(then) — run `then` now if signed up, otherwise
- * after the sign-up; WebGate.userCode() — the browser code;
+ * API: WebGate.requireSignIn(then, onCancel, clicks) — run `then` now if
+ * signed up, otherwise after the sign-up ("Not now" runs onCancel). `clicks`
+ * (optional, used by web-download.js inside an embed) is told about the
+ * clicks on the screen's own buttons: clicks.submitted() runs inside the
+ * click that sends a valid form — the last moment a browser still lets a
+ * page open a tab — and clicks.refused() when that form is then turned down
+ * (an email we don't know); WebGate.userCode() — the browser code;
  * WebGate.isSignedUp(); WebGate.sendUsage({ch, v, e, loc, u, s}).
  */
 
@@ -57,6 +62,7 @@ var WebGate = (function () {
   var browserCode = loadBrowserCode();
   var pending = null;            // the download waiting for the sign-up
   var pendingCancel = null;      // …and what to do if the person says "Not now"
+  var pendingClicks = null;      // …and who wants to know about the form's clicks
 
   // A random 16-hex code, kept in this browser. Without storage (private
   // window) it lives for this page only.
@@ -99,10 +105,11 @@ var WebGate = (function () {
 
   // Run `then` (a download) now if this browser has signed up, otherwise
   // after the sign-up screen. "Not now" drops it.
-  function requireSignIn(then, onCancel) {
+  function requireSignIn(then, onCancel, clicks) {
     if (user || !BACKEND_READY) { then(); return; }
     pending = then;
     pendingCancel = onCancel || null;
+    pendingClicks = clicks || null;
     if (el) return;                              // screen already open
     show();
     funnel("gate:shown");
@@ -112,13 +119,17 @@ var WebGate = (function () {
     user = u;
     save(u);
     funnel("gate:" + how);
-    var go = pending; pending = null; pendingCancel = null;
+    var go = pending; pending = null; pendingCancel = null; pendingClicks = null;
     if (go) { try { go(); } catch (e) { /* the download's problem stays its own */ } }
+  }
+
+  function tellClick(which) {
+    if (pendingClicks && pendingClicks[which]) { try { pendingClicks[which](); } catch (e) { /* ignore */ } }
   }
 
   function notNow() {
     var cancel = pendingCancel;
-    pending = null; pendingCancel = null;
+    pending = null; pendingCancel = null; pendingClicks = null;
     hide();
     funnel("gate:notnow");
     if (cancel) { try { cancel(); } catch (e) { /* ignore */ } }
@@ -258,6 +269,7 @@ var WebGate = (function () {
       if (!org) return err("gate-signup-error", "Please enter your organization.");
       if (!country) return err("gate-signup-error", "Please select or specify your duty station country.");
       if (!city) return err("gate-signup-error", "Please enter your duty station city.");
+      tellClick("submitted");
       var btn = $("gate-start");
       btn.disabled = true;
       btn.textContent = "Getting your download ready…";
@@ -287,6 +299,7 @@ var WebGate = (function () {
       err("gate-returning-error", "");
       var email = $("gate-email2").value.trim();
       if (!EMAIL_RE.test(email)) return err("gate-returning-error", "Please enter a valid email address.");
+      tellClick("submitted");
       var btn = $("gate-continue");
       btn.disabled = true;
       btn.textContent = "Checking…";
@@ -303,6 +316,7 @@ var WebGate = (function () {
         answered = true;
         clearTimeout(timer);
         if (a && a.registered) { letIn(); return; }
+        tellClick("refused");
         btn.disabled = false;
         btn.textContent = "Continue and download";
         err("gate-returning-error", "We couldn't find that email. Please sign up instead. It only takes a minute.");

@@ -25,7 +25,7 @@
  * DOM events and the shared DataStore.
  */
 
-/* global DataStore, ZipStore, WEB_ICONS, WebGate, ChartLink */
+/* global DataStore, ZipStore, WEB_ICONS, WebDownload, ChartLink */
 
 (function () {
   "use strict";
@@ -132,12 +132,23 @@
     showChart(e.detail ? e.detail.svg : null);
   });
 
+  // link (optional): { before, text, href, after } — a message with a link
+  // in it, which stays longer so there is time to click it.
   var msgTimer = null;
-  function say(text, kind) {
+  function say(text, kind, link) {
     msgEl.textContent = text || "";
+    if (link) {
+      var a = document.createElement("a");
+      a.href = link.href;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = link.text;
+      msgEl.appendChild(a);
+      msgEl.appendChild(document.createTextNode(link.after || ""));
+    }
     msgEl.className = kind ? "is-" + kind : "";
     if (msgTimer) clearTimeout(msgTimer);
-    if (text) msgTimer = setTimeout(function () { say(""); }, kind === "error" ? 9000 : 5000);
+    if (text) msgTimer = setTimeout(function () { say(""); }, link ? 20000 : kind === "error" ? 9000 : 5000);
   }
 
   // Same cleaning as the plugin's "Save" file names: the chart title,
@@ -149,15 +160,18 @@
     return clean;
   }
 
-  function downloadBlob(blob, name) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  // Every download below goes through WebDownload.run (web-download.js): it
+  // asks for the sign-up first (once per browser, web-gate.js) and, inside
+  // an embed, sends the file through a new tab. This hands over a finished
+  // file and says so; it answers true once the file is delivered.
+  function deliver(delivery, blob, name) {
+    return delivery.deliver(blob, name).then(function () {
+      say("Downloaded " + name, "success");
+      return true;
+    }, function (err) {
+      say((err && err.message) || "Couldn't download " + name, "error");
+      return false;
+    });
   }
 
   // Usage count (sent only once counts are switched on and the person has
@@ -176,6 +190,13 @@
     nt.hidden = false;
     nt.addEventListener("click", function () { count("tool:newtab"); });
   }
+  // Inside an embed a download needs a new tab. If the browser blocks it,
+  // say so and offer the tool in its own tab, where files download directly.
+  WebDownload.onBlocked = function () {
+    closeAsset();                // its window would cover the message
+    say("Your browser blocked the download tab. ", "error",
+      { text: "Open the tool in a new tab", href: location.href.split("#")[0], after: " to download." });
+  };
 
   // ── Full screen ─────────────────────────────────────────────
   // Useful inside the brand-portal embed (the iframe allows full screen).
@@ -205,17 +226,14 @@
   }
 
   // ── Download SVG: byte for byte what the plugin places ──────
-  // Downloads ask for the sign-up first (once per browser): web-gate.js.
-  function signInThen(go) { WebGate.requireSignIn(go); }
-
   btnSvg.addEventListener("click", function () {
     if (!currentSvg) return;
     var svg = currentSvg, type = DataStore.chartType || "unknown";
     var name = baseName(DataStore.chartTitle) + ".svg";
-    signInThen(function () {
-      downloadBlob(new Blob([svg], { type: "image/svg+xml" }), name);
-      say("Downloaded " + name, "success");
-      count("export:svg:" + type);
+    WebDownload.run(function (delivery) {
+      deliver(delivery, new Blob([svg], { type: "image/svg+xml" }), name).then(function (ok) {
+        if (ok) count("export:svg:" + type);
+      });
     });
   });
 
@@ -326,19 +344,21 @@
 
   btnPng.addEventListener("click", function () {
     if (!currentSvg) return;
-    signInThen(downloadPng);
+    WebDownload.run(downloadPng);
   });
-  function downloadPng() {
-    if (!currentSvg) return;
+  function downloadPng(delivery) {
+    if (!currentSvg) { delivery.cancel(); return; }
     var scale = parseInt(pngScale.value, 10) || 2;
     var name = baseName(DataStore.chartTitle) + (scale === 1 ? "" : "@" + scale + "x") + ".png";
     btnPng.disabled = true;
     say("Preparing PNG…");
+    var type = DataStore.chartType || "unknown";
     renderPng(currentSvg, scale).then(function (blob) {
-      downloadBlob(blob, name);
-      say("Downloaded " + name, "success");
-      count("export:png:" + (DataStore.chartType || "unknown") + ":" + scale + "x");
+      return deliver(delivery, blob, name).then(function (ok) {
+        if (ok) count("export:png:" + type + ":" + scale + "x");
+      });
     }, function (err) {
+      delivery.cancel();
       say((err && err.message) || "PNG export failed.", "error");
     }).then(function () { btnPng.disabled = !currentSvg; });
   }
@@ -434,9 +454,10 @@
       used[key] = true;
       return { name: (n > 1 ? name + " (" + n + ")" : name) + ".svg", text: c.svg };
     });
-    signInThen(function () {
-      downloadBlob(ZipStore.build(files), "humanitarian-dataviz-charts.zip");
-      count("export:zip:" + files.length);
+    WebDownload.run(function (delivery) {
+      deliver(delivery, ZipStore.build(files), "humanitarian-dataviz-charts.zip").then(function (ok) {
+        if (ok) count("export:zip:" + files.length);
+      });
     });
   });
 
@@ -678,7 +699,7 @@
     if (!d) return;
     var o = { format: assetOpts.format, size: assetOpts.size, colour: assetOpts.colour };
     if (KIND_OPTIONS[d.kind]) rememberAssetOptions(d.kind, o);
-    signInThen(function () { downloadAsset(d, o); });
+    WebDownload.run(function (delivery) { downloadAsset(d, o, delivery); });
   });
 
   // The file name: the asset's own name, plus the colour (icons other than
@@ -693,7 +714,7 @@
     return base + ".svg";
   }
 
-  function downloadAsset(d, o) {
+  function downloadAsset(d, o, delivery) {
     var name = assetFileName(d, o);
     var asPng = o.format === "png" && !!KIND_OPTIONS[d.kind];
     var text = d.recolor ? d.recolor(colourByHex(o.colour).hex) : d.text;
@@ -708,11 +729,13 @@
     source.then(function (x) {
       return asPng ? assetPng(x, sizeById(o.size).px) : x;
     }).then(function (blob) {
-      downloadBlob(blob, name);
-      if (d.analyticsEvent) count(d.analyticsEvent);
-      closeAsset();
-      say("Downloaded " + name, "success");
-    }).catch(function () {
+      return deliver(delivery, blob, name).then(function (ok) {
+        if (!ok) return;
+        if (d.analyticsEvent) count(d.analyticsEvent);
+        closeAsset();
+      });
+    }, function () {
+      delivery.cancel();
       say("Couldn't download " + name, "error");
     });
   }

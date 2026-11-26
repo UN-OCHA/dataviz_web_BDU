@@ -19,14 +19,16 @@
  *   - http uses fetch, so it can only reach sites that allow cross-site
  *     requests (ReliefWeb does not — the web build bundles the maps instead).
  *   - storage is the browser's localStorage.
- *   - files are the browser's file picker and downloads.
+ *   - files are the browser's file picker and downloads (downloads go
+ *     through WebDownload, web-download.js, so they also work inside the
+ *     brand portal's embed).
  *   - illustrator is null: nothing is placed in a document.
  *   - analytics: counts start at once, carry the region from the browser's
  *     time zone (no IP lookup), a random browser code and whether this
  *     browser has signed up, and land on their own tab ("Web usage").
  */
 
-/* global BrowserFiles, WebGate */
+/* global BrowserFiles, WebDownload */
 
 var Connector = (function () {
   "use strict";
@@ -276,14 +278,19 @@ var Connector = (function () {
     storage: storage,
     files: {
       openText: BrowserFiles.openText,
-      // opts.signInFirst (asset downloads): ask the sign-up first; "Not now"
-      // answers like a cancelled save dialog (cb(null, null)).
+      // Answers like the plugin's save (browser-files.js). opts.signInFirst (asset
+      // downloads): ask the sign-up first. "Not now", or a download tab the
+      // browser blocked, answers like a cancelled save dialog (cb(null, null)).
       saveText: function (opts, cb) {
-        if (opts && opts.signInFirst && typeof WebGate !== "undefined") {
-          WebGate.requireSignIn(function () { BrowserFiles.saveText(opts, cb); }, function () { cb(null, null); });
-          return;
-        }
-        BrowserFiles.saveText(opts, cb);
+        opts = opts || {};
+        WebDownload.run(function (delivery) {
+          var name = opts.defaultName || "download", blob;
+          try { blob = new Blob([opts.text], { type: opts.mime || "application/octet-stream" }); }
+          catch (e) { delivery.cancel(); cb(e); return; }
+          delivery.deliver(blob, name).then(function () {
+            cb(null, { method: "download", path: null, name: name });
+          }, function (e) { cb(e); });
+        }, { signIn: !!opts.signInFirst, onCancel: function () { cb(null, null); } });
       }
     },
     analytics: analytics,

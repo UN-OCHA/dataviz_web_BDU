@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-shell="web">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Download — Humanitarian DataViz Tool</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <!--
+    The download tab for the embedded tool (see web-download.js).
+
+    The brand portal's embed sandboxes its iframe without `allow-downloads`,
+    so browsers silently drop every download started inside it. Pop-ups do
+    escape that sandbox. So, inside an iframe, the tool opens this page in a
+    new tab during the download click, builds the file, and posts it here as
+    a Blob (browser to browser, nothing in the address). This page, a normal
+    tab, then downloads it.
+
+    Messages — same site only, and only from the window that opened this tab
+    (keep identical to web-download.js):
+      this tab → tool: { type: "ocha-dataviz-download:ready" }
+      tool → this tab: { type: "ocha-dataviz-download:file", blob, filename }
+
+    Styles: the tool's own (App Kit tokens, panel buttons, web-shell.css),
+    so this page looks like the tool and follows its light / dark mode.
+  -->
+  <link rel="stylesheet" href="vendor/ocha-app-kit.css?v=2026.1.18-dc7444d">
+  <link rel="stylesheet" href="fonts/fonts.css?v=2026.1.18-dc7444d">
+  <link rel="stylesheet" href="styles.css?v=2026.1.18-dc7444d">
+  <link rel="stylesheet" href="web-shell.css?v=2026.1.18-dc7444d">
+  <script src="theme-manager.js?v=2026.1.18-dc7444d"></script>
+  <script src="web-icons.js?v=2026.1.18-dc7444d"></script>
+</head>
+<body>
+  <main id="web-download">
+    <div class="dl-card">
+      <div class="dl-brand"><span data-icon="chart-simple"></span><span>Humanitarian DataViz Tool <em>web</em></span></div>
+
+      <div role="status">
+        <div id="dl-preparing">
+          <h1>Preparing your download…</h1>
+        </div>
+        <div id="dl-ready" hidden>
+          <h1>Your download is ready</h1>
+          <p>It should start by itself. If it doesn’t, click <strong>Download</strong>.</p>
+          <p class="dl-file" id="dl-file"></p>
+        </div>
+        <div id="dl-idle" hidden>
+          <h1>Nothing to download</h1>
+          <p>This page delivers files from the Humanitarian DataViz Tool. To make a chart, open the <a href="./">Humanitarian DataViz Tool</a>.</p>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="dl-again" hidden><span data-icon="download"></span>Download</button>
+      <p class="dl-note" id="dl-close-note" hidden>You can close this tab and go back to the Humanitarian DataViz Tool.</p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MESSAGES = { ready: "ocha-dataviz-download:ready", file: "ocha-dataviz-download:file" };
+      // The file normally arrives within seconds. After this, assume the tab
+      // was opened some other way (a bookmark, a reload) and say so.
+      var WAIT_FOR_FILE_MS = 60000;
+
+      function $(id) { return document.getElementById(id); }
+
+      // Icons: Font Awesome Classic Regular, inline (web-icons.js).
+      Array.prototype.forEach.call(document.querySelectorAll("[data-icon]"), function (slot) {
+        var paths = WEB_ICONS[slot.getAttribute("data-icon")] || [];
+        slot.innerHTML = '<svg viewBox="0 0 640 640" fill="currentColor" aria-hidden="true">' +
+          paths.map(function (d) { return '<path d="' + d + '"/>'; }).join("") + "</svg>";
+      });
+
+      function show(state) {
+        ["dl-preparing", "dl-ready", "dl-idle"].forEach(function (id) { $(id).hidden = id !== state; });
+        var ready = state === "dl-ready";
+        $("dl-again").hidden = !ready;
+        $("dl-close-note").hidden = !ready;
+      }
+
+      var fileUrl = null, fileName = "";
+
+      function startDownload() {
+        if (!fileUrl) return;
+        var a = document.createElement("a");
+        a.href = fileUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      var tool = window.opener;
+      if (!tool) { show("dl-idle"); return; }
+
+      var timeout = setTimeout(function () { if (!fileUrl) show("dl-idle"); }, WAIT_FOR_FILE_MS);
+
+      window.addEventListener("message", function (event) {
+        // Files are accepted only from the tool that opened this tab.
+        if (event.source !== tool || event.origin !== window.location.origin) return;
+        var data = event.data || {};
+        if (data.type !== MESSAGES.file || !(data.blob instanceof Blob)) return;
+        if (fileUrl) return;                       // one file per tab
+
+        clearTimeout(timeout);
+        fileUrl = URL.createObjectURL(data.blob);
+        fileName = String(data.filename || "download");
+        $("dl-file").textContent = fileName;
+        show("dl-ready");
+        $("dl-again").focus();
+        // Safari may hold back a download the page starts by itself; the
+        // Download button is there for that.
+        startDownload();
+      });
+
+      $("dl-again").addEventListener("click", startDownload);
+      window.addEventListener("pagehide", function () { if (fileUrl) URL.revokeObjectURL(fileUrl); });
+
+      tool.postMessage({ type: MESSAGES.ready }, window.location.origin);
+    })();
+  </script>
+</body>
+</html>
