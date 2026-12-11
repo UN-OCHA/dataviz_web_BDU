@@ -380,10 +380,24 @@
       }
     }
 
-    // Text shown in a cell. Bar-column numbers follow Value Format.
+    // Text shown in a cell. Numbers follow Value Format, like every other
+    // chart type (4200000 → "4.2M"); the first column holds labels and stays
+    // as typed. A column of whole numbers from 1900 to 2100 is read as years
+    // and stays as typed too: Value Format would turn 2026 into "2k".
+    var yearCols = {};
+    for (var yc = 1; yc < colCount; yc++) {
+      var anyNum = false, allYears = true;
+      for (var yr = 0; yr < items.length; yr++) {
+        var yv = rows[items[yr].r][yc];
+        if (typeof yv !== "number") continue;
+        anyNum = true;
+        if (yv % 1 !== 0 || yv < 1900 || yv > 2100) { allYears = false; break; }
+      }
+      yearCols[yc] = anyNum && allYears;
+    }
     function displayText(r, c) {
       var v = rows[r][c];
-      if (opt.barCols[c] && typeof v === "number") return R.formatNumber(v, numFmt);
+      if (typeof v === "number" && (opt.barCols[c] || (c > 0 && !yearCols[c]))) return R.formatNumber(v, numFmt);
       return cellText(v);
     }
 
@@ -632,8 +646,7 @@
           var bt = displayText(items[rr].r, ccr);
           wr = { lines: bt ? [bt] : [], fits: true, truncated: false };
         } else {
-          var cellVal = rows[items[rr].r][ccr];
-          if (cellVal == null) cellVal = "";
+          var cellVal = displayText(items[rr].r, ccr);
           var cellAvailW = contentLayout
             ? colW[ccr] - padLeftOf(ccr) - cellPadX - (ccr === 0 ? fixedIconOffset : 0)
             : dataColWidth - cellPadX * 2 - (ccr === 0 ? fixedIconOffset : 0);

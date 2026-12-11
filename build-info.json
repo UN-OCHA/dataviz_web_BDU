@@ -1,9 +1,9 @@
 {
   "product": "Humanitarian DataViz Tool — web",
-  "version": "2026.1.18",
+  "version": "2026.1.19",
   "channel": "release",
-  "commit": "80aaaa7",
-  "source": "commit 80aaaa7 (80aaaa7)",
-  "builtAt": "2026-11-26T14:51:11.630Z",
+  "commit": "925870a",
+  "source": "commit 925870a (v2026.1.19)",
+  "builtAt": "2026-12-11T11:55:04.006Z",
   "maps": 216
 }

@@ -532,7 +532,8 @@ var AiImport = (function () {
             prefix + 'Column "' + obj.headers[cc] + '" expects a number, but row ' +
             (rr + 1) + " has " + JSON.stringify(val) + ".",
             'Column "' + obj.headers[cc] + '" must contain numbers only. ' +
-            "Replace non-numeric values with 0 or remove those rows. " +
+            "Leave a missing figure as an empty cell or remove that row. " +
+            "Never put 0 in place of a missing figure: it would show a false value. " +
             "Return ONLY the corrected JSON.",
             origText
           );
